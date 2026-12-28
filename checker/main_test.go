@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"crypto/tls"
+	"encoding/xml"
 	"io"
 	"net"
 	"net/http"
@@ -117,8 +118,37 @@ func TestWrite(t *testing.T) {
 	if string(all) != "http://8.8.8.8:80\nsocks5://1.1.1.1:1080\n" {
 		t.Errorf("all.txt = %q", all)
 	}
+	for name := range themes {
+		image, _ := os.ReadFile(filepath.Join(dir, "assets", "banner-"+name+".svg"))
+		if err := xml.Unmarshal(image, new(struct{})); err != nil {
+			t.Errorf("%s banner is not valid XML: %v", name, err)
+		}
+	}
 	readme, _ := os.ReadFile(filepath.Join(dir, "README.md"))
+	if err := render(dir); err != nil {
+		t.Fatal(err)
+	}
+	if again, _ := os.ReadFile(filepath.Join(dir, "README.md")); string(again) != string(readme) {
+		t.Error("render changed the README")
+	}
 	if s := string(readme); !strings.HasPrefix(s, "top\n") || !strings.HasSuffix(s, "\nbottom\n") || strings.Contains(s, "old") || !strings.Contains(s, "**2 working proxies** out of 10") {
 		t.Errorf("README = %s", s)
+	}
+}
+
+func TestLitDots(t *testing.T) {
+	const total = dotColumns * dotRows
+	for _, c := range []struct{ working, tested, want int }{{0, 100, 0}, {0, 0, 0}, {1, 100000, 1}, {85, 11924, 2}, {50, 100, total / 2}, {100, 100, total}} {
+		if got := len(litDots(total, c.working, c.tested)); got != c.want {
+			t.Errorf("%d of %d: %d dots lit, want %d", c.working, c.tested, got, c.want)
+		}
+	}
+}
+
+func TestThousands(t *testing.T) {
+	for n, want := range map[int]string{0: "0", 999: "999", 1000: "1,000", 1234567: "1,234,567"} {
+		if got := thousands(n); got != want {
+			t.Errorf("thousands(%d) = %q, want %q", n, got, want)
+		}
 	}
 }

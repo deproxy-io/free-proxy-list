@@ -23,13 +23,20 @@ import (
 )
 
 func main() {
-	out := flag.String("out", ".", "directory that holds README.md and proxies/")
+	out := flag.String("out", "..", "directory that holds README.md, assets/ and proxies/")
 	sources := flag.String("sources", "sources.txt", "file listing the sources")
 	workers := flag.Int("workers", 400, "proxies tested at the same time")
 	timeout := flag.Duration("timeout", 8*time.Second, "time limit for one test")
 	limit := flag.Int("limit", 0, "test only this many random candidates (0 = all)")
 	minimum := flag.Int("min", 20, "keep the old list if fewer proxies pass")
+	renderOnly := flag.Bool("render", false, "rebuild the files from the last result without testing")
 	flag.Parse()
+	if *renderOnly {
+		if err := render(*out); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	if err := run(*out, *sources, *workers, *timeout, *limit, *minimum); err != nil {
 		log.Fatal(err)
 	}

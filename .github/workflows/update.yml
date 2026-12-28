@@ -16,20 +16,24 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: checker
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version-file: go.mod
+          go-version-file: checker/go.mod
           cache: false
       - run: go vet ./... && go test ./...
       - name: Test proxies
         run: go run .
       - name: Publish
+        working-directory: .
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md proxies
+          git add README.md assets proxies
           git diff --cached --quiet && exit 0
           working=$(jq .working proxies/all.json)
           git commit -m "Update list: ${working} working proxies"

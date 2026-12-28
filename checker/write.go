@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	_ "embed"
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
@@ -24,6 +25,17 @@ type proxy struct {
 
 func (p proxy) address() string { return p.IP + ":" + strconv.Itoa(int(p.Port)) }
 func (p proxy) url() string     { return p.Protocol + "://" + p.address() }
+
+//go:embed data/countries.json
+var countriesJSON []byte
+
+// report is the content of all.json.
+type report struct {
+	UpdatedAt time.Time `json:"updated_at"`
+	Tested    int       `json:"tested"`
+	Working   int       `json:"working"`
+	Proxies   []proxy   `json:"proxies"`
+}
 
 const (
 	statsStart = "<!-- stats:start -->"
@@ -52,12 +64,7 @@ func write(out string, list []proxy, tested int, now time.Time) error {
 		files["countries/"+code+".txt"] = lines(urls)
 	}
 
-	data, err := json.MarshalIndent(struct {
-		UpdatedAt string  `json:"updated_at"`
-		Tested    int     `json:"tested"`
-		Working   int     `json:"working"`
-		Proxies   []proxy `json:"proxies"`
-	}{now.Format(time.RFC3339), tested, len(list), list}, "", " ")
+	data, err := json.MarshalIndent(report{now.Truncate(time.Second), tested, len(list), list}, "", " ")
 	if err != nil {
 		return err
 	}
@@ -66,13 +73,23 @@ func write(out string, list []proxy, tested int, now time.Time) error {
 		return err
 	}
 
+	images := map[string][]byte{}
+	for name, t := range themes {
+		if images[name], err = banner(t, len(list), tested, now); err != nil {
+			return err
+		}
+	}
+
 	readmePath := filepath.Join(out, "README.md")
 	readme, err := os.ReadFile(readmePath)
 	if err != nil {
 		return err
 	}
-	readme, err = replaceStats(readme, stats(byProtocol, byCountry, len(list), tested, now))
+	content, err := stats(byProtocol, byCountry, len(list), tested, now)
 	if err != nil {
+		return err
+	}
+	if readme, err = replaceStats(readme, content); err != nil {
 		return err
 	}
 
@@ -89,7 +106,29 @@ func write(out string, list []proxy, tested int, now time.Time) error {
 			return err
 		}
 	}
+	assets := filepath.Join(out, "assets")
+	if err := os.MkdirAll(assets, 0o755); err != nil {
+		return err
+	}
+	for name, image := range images {
+		if err := os.WriteFile(filepath.Join(assets, "banner-"+name+".svg"), image, 0o644); err != nil {
+			return err
+		}
+	}
 	return os.WriteFile(readmePath, readme, 0o644)
+}
+
+// render rebuilds every file from the last saved result, without testing.
+func render(out string) error {
+	data, err := os.ReadFile(filepath.Join(out, "proxies", "all.json"))
+	if err != nil {
+		return err
+	}
+	var last report
+	if err := json.Unmarshal(data, &last); err != nil {
+		return err
+	}
+	return write(out, last.Proxies, last.Tested, last.UpdatedAt)
 }
 
 func lines(items []string) []byte {
@@ -110,30 +149,38 @@ func toCSV(list []proxy) ([]byte, error) {
 	return buf.Bytes(), err
 }
 
-func stats(byProtocol, byCountry map[string][]string, working, tested int, now time.Time) string {
-	var b strings.Builder
-	fmt.Fprintf(&b, "**%d working proxies** out of %d tested. Last check: %s UTC.\n\n", working, tested, now.Format("2 January 2006, 15:04"))
-	b.WriteString("| List | Proxies | File |\n|---|---:|---|\n")
-	fmt.Fprintf(&b, "| All | %d | [txt](proxies/all.txt) · [json](proxies/all.json) · [csv](proxies/all.csv) |\n", working)
-	for _, name := range protocols {
-		fmt.Fprintf(&b, "| %s | %d | [txt](proxies/%s.txt) |\n", strings.ToUpper(name), len(byProtocol[name]), name)
+func stats(byProtocol, byCountry map[string][]string, working, tested int, now time.Time) (string, error) {
+	var names map[string]string
+	if err := json.Unmarshal(countriesJSON, &names); err != nil {
+		return "", err
 	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "**%s working proxies** out of %s tested. Last check: %s UTC.\n\n", thousands(working), thousands(tested), now.Format("2 January 2006, 15:04"))
+	b.WriteString("| List | Proxies | Download |\n|:---|---:|:---|\n")
+	fmt.Fprintf(&b, "| **All** | **%s** | [TXT](proxies/all.txt) · [JSON](proxies/all.json) · [CSV](proxies/all.csv) |\n", thousands(working))
+	for _, name := range protocols {
+		fmt.Fprintf(&b, "| %s | %s | [TXT](proxies/%s.txt) |\n", strings.ToUpper(name), thousands(len(byProtocol[name])), name)
+	}
+
 	codes := make([]string, 0, len(byCountry))
 	for code := range byCountry {
 		codes = append(codes, code)
+		if names[code] == "" {
+			names[code] = code
+		}
 	}
 	sort.Slice(codes, func(i, j int) bool {
 		if a, b := len(byCountry[codes[i]]), len(byCountry[codes[j]]); a != b {
 			return a > b
 		}
-		return codes[i] < codes[j]
+		return names[codes[i]] < names[codes[j]]
 	})
-	fmt.Fprintf(&b, "\n<details>\n<summary>By country (%d)</summary>\n\n| Country | Proxies |\n|---|---:|\n", len(codes))
-	for _, code := range codes {
-		fmt.Fprintf(&b, "| [%[1]s](proxies/countries/%[1]s.txt) | %[2]d |\n", code, len(byCountry[code]))
+	links := make([]string, len(codes))
+	for i, code := range codes {
+		links[i] = fmt.Sprintf("[%s](proxies/countries/%s.txt) %d", names[code], code, len(byCountry[code]))
 	}
-	b.WriteString("\n</details>")
-	return b.String()
+	fmt.Fprintf(&b, "\n### By country\n\n%s", strings.Join(links, " · "))
+	return b.String(), nil
 }
 
 func replaceStats(readme []byte, content string) ([]byte, error) {

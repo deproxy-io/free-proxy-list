@@ -1,114 +1,104 @@
-# Free proxy list, tested over HTTPS
+<a href="https://deproxy.io">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+    <img src="assets/banner-light.svg" alt="DeProxy free proxy list" width="100%">
+  </picture>
+</a>
 
-Free HTTP, SOCKS4 and SOCKS5 proxies, collected from public lists and tested before they are published. Run by [DeProxy](https://deproxy.io).
+# Free proxy list, tested twice over HTTPS
+
+Free HTTP, SOCKS4 and SOCKS5 proxies. Each one loaded a real HTTPS page twice before it was listed. No signup and no API key.
+
+[Download](#download) · [Use it](#use-it) · [How we test](#how-we-test) · [Stay safe](#stay-safe) · [Contribute](.github/CONTRIBUTING.md)
+
+## Download
 
 <!-- stats:start -->
-**85 working proxies** out of 11924 tested. Last check: 28 December 2026, 16:01 UTC.
+**135 working proxies** out of 8,667 tested. Last check: 28 December 2026, 16:24 UTC.
 
-| List | Proxies | File |
-|---|---:|---|
-| All | 85 | [txt](proxies/all.txt) · [json](proxies/all.json) · [csv](proxies/all.csv) |
-| HTTP | 18 | [txt](proxies/http.txt) |
-| SOCKS4 | 39 | [txt](proxies/socks4.txt) |
-| SOCKS5 | 28 | [txt](proxies/socks5.txt) |
+| List | Proxies | Download |
+|:---|---:|:---|
+| **All** | **135** | [TXT](proxies/all.txt) · [JSON](proxies/all.json) · [CSV](proxies/all.csv) |
+| HTTP | 63 | [TXT](proxies/http.txt) |
+| SOCKS4 | 44 | [TXT](proxies/socks4.txt) |
+| SOCKS5 | 28 | [TXT](proxies/socks5.txt) |
 
-<details>
-<summary>By country (42)</summary>
+### By country
 
-| Country | Proxies |
-|---|---:|
-| [ID](proxies/countries/ID.txt) | 7 |
-| [IN](proxies/countries/IN.txt) | 6 |
-| [BR](proxies/countries/BR.txt) | 5 |
-| [JP](proxies/countries/JP.txt) | 5 |
-| [BD](proxies/countries/BD.txt) | 4 |
-| [PK](proxies/countries/PK.txt) | 3 |
-| [RU](proxies/countries/RU.txt) | 3 |
-| [US](proxies/countries/US.txt) | 3 |
-| [AR](proxies/countries/AR.txt) | 2 |
-| [CM](proxies/countries/CM.txt) | 2 |
-| [CO](proxies/countries/CO.txt) | 2 |
-| [DE](proxies/countries/DE.txt) | 2 |
-| [GB](proxies/countries/GB.txt) | 2 |
-| [HK](proxies/countries/HK.txt) | 2 |
-| [HU](proxies/countries/HU.txt) | 2 |
-| [IR](proxies/countries/IR.txt) | 2 |
-| [MY](proxies/countries/MY.txt) | 2 |
-| [NL](proxies/countries/NL.txt) | 2 |
-| [NP](proxies/countries/NP.txt) | 2 |
-| [SG](proxies/countries/SG.txt) | 2 |
-| [TH](proxies/countries/TH.txt) | 2 |
-| [VN](proxies/countries/VN.txt) | 2 |
-| [BG](proxies/countries/BG.txt) | 1 |
-| [BO](proxies/countries/BO.txt) | 1 |
-| [CA](proxies/countries/CA.txt) | 1 |
-| [CH](proxies/countries/CH.txt) | 1 |
-| [CL](proxies/countries/CL.txt) | 1 |
-| [GF](proxies/countries/GF.txt) | 1 |
-| [IQ](proxies/countries/IQ.txt) | 1 |
-| [KE](proxies/countries/KE.txt) | 1 |
-| [KG](proxies/countries/KG.txt) | 1 |
-| [KR](proxies/countries/KR.txt) | 1 |
-| [MG](proxies/countries/MG.txt) | 1 |
-| [MX](proxies/countries/MX.txt) | 1 |
-| [PE](proxies/countries/PE.txt) | 1 |
-| [PH](proxies/countries/PH.txt) | 1 |
-| [RO](proxies/countries/RO.txt) | 1 |
-| [SE](proxies/countries/SE.txt) | 1 |
-| [TW](proxies/countries/TW.txt) | 1 |
-| [UA](proxies/countries/UA.txt) | 1 |
-| [VE](proxies/countries/VE.txt) | 1 |
-| [ZA](proxies/countries/ZA.txt) | 1 |
-
-</details>
+[Indonesia](proxies/countries/ID.txt) 28 · [Bangladesh](proxies/countries/BD.txt) 9 · [Brazil](proxies/countries/BR.txt) 6 · [India](proxies/countries/IN.txt) 6 · [Thailand](proxies/countries/TH.txt) 6 · [United States](proxies/countries/US.txt) 6 · [China](proxies/countries/CN.txt) 5 · [Türkiye](proxies/countries/TR.txt) 5 · [Hong Kong](proxies/countries/HK.txt) 4 · [Pakistan](proxies/countries/PK.txt) 4 · [Japan](proxies/countries/JP.txt) 3 · [Mexico](proxies/countries/MX.txt) 3 · [Philippines](proxies/countries/PH.txt) 3 · [Poland](proxies/countries/PL.txt) 3 · [Syria](proxies/countries/SY.txt) 3 · [Venezuela](proxies/countries/VE.txt) 3 · [Vietnam](proxies/countries/VN.txt) 3 · [Argentina](proxies/countries/AR.txt) 2 · [Bulgaria](proxies/countries/BG.txt) 2 · [Cameroon](proxies/countries/CM.txt) 2 · [Dominican Republic](proxies/countries/DO.txt) 2 · [Nepal](proxies/countries/NP.txt) 2 · [Russia](proxies/countries/RU.txt) 2 · [South Korea](proxies/countries/KR.txt) 2 · [Ukraine](proxies/countries/UA.txt) 2 · [United Kingdom](proxies/countries/GB.txt) 2 · [Albania](proxies/countries/AL.txt) 1 · [Armenia](proxies/countries/AM.txt) 1 · [Austria](proxies/countries/AT.txt) 1 · [Cambodia](proxies/countries/KH.txt) 1 · [Chile](proxies/countries/CL.txt) 1 · [Germany](proxies/countries/DE.txt) 1 · [Hungary](proxies/countries/HU.txt) 1 · [Kenya](proxies/countries/KE.txt) 1 · [Kyrgyzstan](proxies/countries/KG.txt) 1 · [Moldova](proxies/countries/MD.txt) 1 · [Myanmar](proxies/countries/MM.txt) 1 · [Netherlands](proxies/countries/NL.txt) 1 · [North Macedonia](proxies/countries/MK.txt) 1 · [Peru](proxies/countries/PE.txt) 1 · [Romania](proxies/countries/RO.txt) 1 · [Singapore](proxies/countries/SG.txt) 1 · [Uganda](proxies/countries/UG.txt) 1
 <!-- stats:end -->
 
-## What "working" means here
-
-Each proxy has to load a real HTTPS page twice in the same run. The TLS certificate is verified both times, so a proxy that intercepts our encrypted test is left out. The country is the one the test page saw, which is where your traffic comes out.
-
-Free proxies go offline without notice. Some will have stopped working by the time you download the file, so test them again before you use them.
-
 ## Use it
+
+**curl**
 
 ```bash
 # Every working proxy, fastest first
 curl -sL https://raw.githubusercontent.com/deproxy-io/free-proxy-list/main/proxies/all.txt
 
-# Try the fastest one
-curl -x "$(curl -sL https://raw.githubusercontent.com/deproxy-io/free-proxy-list/main/proxies/all.txt | head -1)" https://api.ipify.org
+# Send a request through the fastest one
+curl -m 15 -x "$(curl -sL https://raw.githubusercontent.com/deproxy-io/free-proxy-list/main/proxies/all.txt | head -1)" https://api.ipify.org
 ```
+
+**Python**
 
 ```python
 import requests
 
-base = "https://raw.githubusercontent.com/deproxy-io/free-proxy-list/main/proxies"
-data = requests.get(f"{base}/all.json", timeout=30).json()
-fast = [p for p in data["proxies"] if p["protocol"] == "http" and p["latency_ms"] < 2000]
-print(len(fast), "HTTP proxies answered in under 2 seconds")
+url = "https://raw.githubusercontent.com/deproxy-io/free-proxy-list/main/proxies/http.txt"
+
+for address in requests.get(url, timeout=30).text.split():
+    proxy = f"http://{address}"
+    try:
+        r = requests.get("https://api.ipify.org", proxies={"https": proxy}, timeout=15)
+        r.raise_for_status()
+    except requests.RequestException:
+        continue  # free proxies fail often, so try the next one
+    print(proxy, "works, exit IP", r.text)
+    break
 ```
 
-`all.txt` and the country files hold `protocol://ip:port`. The protocol files hold `ip:port`. The JSON and CSV files add the country, exit IP and latency in milliseconds, which is the slower of the two tests.
+**File formats**
 
-## Before you use a free proxy
+| File | Each entry |
+|:---|:---|
+| `all.txt`, `countries/*.txt` | `protocol://ip:port` |
+| `http.txt`, `socks4.txt`, `socks5.txt` | `ip:port` |
+| `all.json`, `all.csv` | `protocol`, `ip`, `port`, `country`, `exit_ip`, `latency_ms` |
 
-You don't know who runs a public proxy. The owner can see which sites you connect to, and can read or change anything sent over plain HTTP. Never use one for logins, payments or private data, and never turn off certificate checks to make one work.
+All files are sorted fastest first. `country` is where your traffic comes out, and `latency_ms` is the slower of the two tests.
 
-They suit learning, testing and small jobs where a failure doesn't matter. For work that needs a stable connection, DeProxy sells [residential, mobile, ISP and datacenter proxies](https://deproxy.io/pricing).
+## How we test
 
-## Run the checker yourself
+1. **Collect** proxies from the public lists under [Sources](#sources) and remove duplicates.
+2. **Test** each one by loading an HTTPS page through it. The page's certificate is verified, so a proxy that intercepts the encrypted connection fails.
+3. **Test again.** Only proxies that pass both times are listed.
+4. **Publish** the result here. An update is scheduled every 2 hours.
 
-You need [Go](https://go.dev/dl/) 1.24 or newer.
+Free proxies go offline without notice, and some will have stopped by the time you download the list. Set a short timeout and move on to the next one.
+
+To run the test yourself, install [Go](https://go.dev/dl/) 1.24 or newer:
 
 ```bash
+git clone https://github.com/deproxy-io/free-proxy-list
+cd free-proxy-list/checker
 go run . -limit 2000
 ```
 
+## Stay safe
+
+You don't know who runs a public proxy. The owner can see which sites you connect to, and can read or change anything sent over plain HTTP.
+
+- Never use one for logins, payments or private data.
+- Never turn off certificate checks to make one work.
+
+Free proxies suit learning, testing and small jobs where a failure doesn't matter. For work that needs a stable connection, DeProxy sells [residential, mobile, ISP and datacenter proxies](https://deproxy.io/pricing).
+
 ## Sources
 
-Candidates come from [iplocate/free-proxy-list](https://github.com/iplocate/free-proxy-list), [monosans/proxy-list](https://github.com/monosans/proxy-list) and [proxyscrape/free-proxy-list](https://github.com/proxyscrape/free-proxy-list). Thank you to their maintainers.
+[iplocate/free-proxy-list](https://github.com/iplocate/free-proxy-list) · [monosans/proxy-list](https://github.com/monosans/proxy-list) · [proxyscrape/free-proxy-list](https://github.com/proxyscrape/free-proxy-list)
 
-If your IP address is listed here and shouldn't be, [open an issue](https://github.com/deproxy-io/free-proxy-list/issues) and we'll remove it.
+Thank you to their maintainers. If your IP address is listed here and shouldn't be, [open an issue](https://github.com/deproxy-io/free-proxy-list/issues) and we'll remove it.
 
 ## Licence
 

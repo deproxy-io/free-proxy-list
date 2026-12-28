@@ -1,0 +1,12 @@
+# protocol  url
+# Only sources whose repository carries an open licence.
+http    https://raw.githubusercontent.com/iplocate/free-proxy-list/main/protocols/http.txt
+http    https://raw.githubusercontent.com/iplocate/free-proxy-list/main/protocols/https.txt
+socks4  https://raw.githubusercontent.com/iplocate/free-proxy-list/main/protocols/socks4.txt
+socks5  https://raw.githubusercontent.com/iplocate/free-proxy-list/main/protocols/socks5.txt
+http    https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/http.txt
+socks4  https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/socks4.txt
+socks5  https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/socks5.txt
+http    https://raw.githubusercontent.com/proxyscrape/free-proxy-list/main/proxies/protocols/http/data.txt
+socks4  https://raw.githubusercontent.com/proxyscrape/free-proxy-list/main/proxies/protocols/socks4/data.txt
+socks5  https://raw.githubusercontent.com/proxyscrape/free-proxy-list/main/proxies/protocols/socks5/data.txt

@@ -23,19 +23,22 @@ type proxy struct {
 	LatencyMS int64  `json:"latency_ms"`
 }
 
+func newProxy(c candidate, r result) proxy {
+	return proxy{
+		Protocol:  c.Protocol,
+		IP:        c.Addr.Addr().String(),
+		Port:      c.Addr.Port(),
+		Country:   r.country,
+		ExitIP:    r.exitIP.String(),
+		LatencyMS: r.latency.Milliseconds(),
+	}
+}
+
 func (p proxy) address() string { return p.IP + ":" + strconv.Itoa(int(p.Port)) }
 func (p proxy) url() string     { return p.Protocol + "://" + p.address() }
 
 //go:embed data/countries.json
 var countriesJSON []byte
-
-// report is the content of all.json.
-type report struct {
-	UpdatedAt time.Time `json:"updated_at"`
-	Tested    int       `json:"tested"`
-	Working   int       `json:"working"`
-	Proxies   []proxy   `json:"proxies"`
-}
 
 const (
 	statsStart = "<!-- stats:start -->"
@@ -44,38 +47,40 @@ const (
 
 var protocols = []string{"http", "socks4", "socks5"}
 
-func write(out string, list []proxy, tested int, now time.Time) error {
+func write(out string, r report) error {
 	files := map[string][]byte{}
 	byProtocol := map[string][]string{}
 	byCountry := map[string][]string{}
-	var all []string
-	for _, p := range list {
+	var all, live []string
+	for _, p := range r.Proxies {
 		all = append(all, p.url())
+		if p.Live {
+			live = append(live, p.url())
+		}
 		byProtocol[p.Protocol] = append(byProtocol[p.Protocol], p.address())
 		if p.Country != "" {
 			byCountry[p.Country] = append(byCountry[p.Country], p.url())
 		}
 	}
 	files["all.txt"] = lines(all)
+	files["live.txt"] = lines(live)
 	for _, name := range protocols {
 		files[name+".txt"] = lines(byProtocol[name])
 	}
 	for code, urls := range byCountry {
 		files["countries/"+code+".txt"] = lines(urls)
 	}
-
-	data, err := json.MarshalIndent(report{now.Truncate(time.Second), tested, len(list), list}, "", " ")
-	if err != nil {
+	var err error
+	if files["all.json"], err = r.toJSON(); err != nil {
 		return err
 	}
-	files["all.json"] = append(data, '\n')
-	if files["all.csv"], err = toCSV(list); err != nil {
+	if files["all.csv"], err = toCSV(r.Proxies); err != nil {
 		return err
 	}
 
 	images := map[string][]byte{}
 	for name, t := range themes {
-		if images[name], err = banner(t, len(list), tested, now); err != nil {
+		if images[name], err = banner(t, r); err != nil {
 			return err
 		}
 	}
@@ -85,7 +90,7 @@ func write(out string, list []proxy, tested int, now time.Time) error {
 	if err != nil {
 		return err
 	}
-	content, err := stats(byProtocol, byCountry, len(list), tested, now)
+	content, err := stats(byProtocol, byCountry, r)
 	if err != nil {
 		return err
 	}
@@ -120,15 +125,11 @@ func write(out string, list []proxy, tested int, now time.Time) error {
 
 // render rebuilds every file from the last saved result, without testing.
 func render(out string) error {
-	data, err := os.ReadFile(filepath.Join(out, "proxies", "all.json"))
+	last, err := load(out)
 	if err != nil {
 		return err
 	}
-	var last report
-	if err := json.Unmarshal(data, &last); err != nil {
-		return err
-	}
-	return write(out, last.Proxies, last.Tested, last.UpdatedAt)
+	return write(out, last)
 }
 
 func lines(items []string) []byte {
@@ -138,26 +139,28 @@ func lines(items []string) []byte {
 	return []byte(strings.Join(items, "\n") + "\n")
 }
 
-func toCSV(list []proxy) ([]byte, error) {
+func toCSV(list []entry) ([]byte, error) {
 	var buf bytes.Buffer
 	w := csv.NewWriter(&buf)
-	rows := [][]string{{"protocol", "ip", "port", "country", "exit_ip", "latency_ms"}}
+	rows := [][]string{{"protocol", "ip", "port", "country", "exit_ip", "latency_ms", "live", "score", "last_passed"}}
 	for _, p := range list {
-		rows = append(rows, []string{p.Protocol, p.IP, strconv.Itoa(int(p.Port)), p.Country, p.ExitIP, strconv.FormatInt(p.LatencyMS, 10)})
+		rows = append(rows, []string{p.Protocol, p.IP, strconv.Itoa(int(p.Port)), p.Country, p.ExitIP, strconv.FormatInt(p.LatencyMS, 10),
+			strconv.FormatBool(p.Live), strconv.Itoa(p.Score), p.LastPassed.Format(time.RFC3339)})
 	}
 	err := w.WriteAll(rows)
 	return buf.Bytes(), err
 }
 
-func stats(byProtocol, byCountry map[string][]string, working, tested int, now time.Time) (string, error) {
+func stats(byProtocol, byCountry map[string][]string, r report) (string, error) {
 	var names map[string]string
 	if err := json.Unmarshal(countriesJSON, &names); err != nil {
 		return "", err
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "**%s working proxies** out of %s tested. Last check: %s UTC.\n\n", thousands(working), thousands(tested), now.Format("2 January 2006, 15:04"))
+	fmt.Fprintf(&b, "**%s proxies passed our test in the last 24 hours**, and %s of them in the latest check. Updated %s UTC.\n\n", thousands(r.Count), thousands(r.Live), r.UpdatedAt.Format("2 January 2006, 15:04"))
 	b.WriteString("| List | Proxies | Download |\n|:---|---:|:---|\n")
-	fmt.Fprintf(&b, "| **All** | **%s** | [TXT](proxies/all.txt) · [JSON](proxies/all.json) · [CSV](proxies/all.csv) |\n", thousands(working))
+	fmt.Fprintf(&b, "| **All**, last 24 hours | **%s** | [TXT](proxies/all.txt) · [JSON](proxies/all.json) · [CSV](proxies/all.csv) |\n", thousands(r.Count))
+	fmt.Fprintf(&b, "| **Live**, latest check | **%s** | [TXT](proxies/live.txt) |\n", thousands(r.Live))
 	for _, name := range protocols {
 		fmt.Fprintf(&b, "| %s | %s | [TXT](proxies/%s.txt) |\n", strings.ToUpper(name), thousands(len(byProtocol[name])), name)
 	}

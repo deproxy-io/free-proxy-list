@@ -1,5 +1,6 @@
-// Command free-proxy-list collects public proxies, tests each one twice over
-// HTTPS and writes the ones that pass to the proxies directory.
+// Command free-proxy-list collects public proxies, tests each one over
+// HTTPS and writes the ones that passed in the last 24 hours, best first, to
+// the proxies directory.
 package main
 
 import (
@@ -16,7 +17,6 @@ import (
 	"net/http"
 	"net/netip"
 	"os"
-	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -48,9 +48,16 @@ func run(out, sources string, workers int, timeout time.Duration, limit, minimum
 	if err != nil {
 		return err
 	}
+	last, err := load(out)
+	if err != nil {
+		return err
+	}
 	rand.Shuffle(len(candidates), func(i, j int) { candidates[i], candidates[j] = candidates[j], candidates[i] })
 	if limit > 0 && len(candidates) > limit {
 		candidates = candidates[:limit]
+	}
+	if candidates, err = addKnown(candidates, last); err != nil {
+		return err
 	}
 
 	target, err := resolveTarget(ctx)
@@ -69,30 +76,17 @@ func run(out, sources string, workers int, timeout time.Duration, limit, minimum
 		again = append(again, c)
 	}
 	second := checkAll(ctx, again, target, conf, workers, timeout)
-	log.Printf("second test: %d of %d passed", len(second), len(again))
+	log.Printf("retest for the score: %d of %d passed", len(second), len(again))
 
-	if len(second) < minimum {
-		return fmt.Errorf("only %d proxies passed (minimum %d): keeping the old list", len(second), minimum)
+	if len(first) < minimum {
+		return fmt.Errorf("only %d proxies passed (minimum %d): keeping the old list", len(first), minimum)
 	}
-	list := make([]proxy, 0, len(second))
-	for c, r := range second {
-		latency := max(r.latency, first[c].latency)
-		list = append(list, proxy{
-			Protocol:  c.Protocol,
-			IP:        c.Addr.Addr().String(),
-			Port:      c.Addr.Port(),
-			Country:   r.country,
-			ExitIP:    r.exitIP.String(),
-			LatencyMS: latency.Milliseconds(),
-		})
+	list, err := remember(last, first, second, len(candidates), time.Now().UTC())
+	if err != nil {
+		return err
 	}
-	sort.Slice(list, func(i, j int) bool {
-		if list[i].LatencyMS != list[j].LatencyMS {
-			return list[i].LatencyMS < list[j].LatencyMS
-		}
-		return list[i].url() < list[j].url()
-	})
-	return write(out, list, len(candidates), time.Now().UTC())
+	log.Printf("passed in the last 24 hours: %d", list.Count)
+	return write(out, list)
 }
 
 func collect(ctx context.Context, path string) ([]candidate, error) {

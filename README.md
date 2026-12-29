@@ -5,38 +5,54 @@
   </picture>
 </a>
 
-# Free proxy list, tested twice over HTTPS
+# Free proxy list, tested over HTTPS
 
-Free HTTP, SOCKS4 and SOCKS5 proxies. Each one loaded a real HTTPS page twice before it was listed. No signup and no API key.
+Free HTTP, SOCKS4 and SOCKS5 proxies, retested on every update and ranked by how often they pass. Free API, no signup and no key.
 
-[Download](#download) · [Use it](#use-it) · [How we test](#how-we-test) · [Stay safe](#stay-safe) · [Contribute](.github/CONTRIBUTING.md)
+[Download](#download) · [API](#api) · [Use it](#use-it) · [How we test](#how-we-test) · [Stay safe](#stay-safe) · [Contribute](.github/CONTRIBUTING.md)
 
 ## Download
 
 <!-- stats:start -->
-**199 working proxies** out of 7,173 tested. Last check: 29 December 2026, 00:42 UTC.
+**946 proxies passed our test in the last 24 hours**, and 331 of them in the latest check. Updated 28 December 2026, 19:42 UTC.
 
 | List | Proxies | Download |
 |:---|---:|:---|
-| **All** | **199** | [TXT](proxies/all.txt) · [JSON](proxies/all.json) · [CSV](proxies/all.csv) |
-| HTTP | 63 | [TXT](proxies/http.txt) |
-| SOCKS4 | 98 | [TXT](proxies/socks4.txt) |
-| SOCKS5 | 38 | [TXT](proxies/socks5.txt) |
+| **All**, last 24 hours | **946** | [TXT](proxies/all.txt) · [JSON](proxies/all.json) · [CSV](proxies/all.csv) |
+| **Live**, latest check | **331** | [TXT](proxies/live.txt) |
+| HTTP | 506 | [TXT](proxies/http.txt) |
+| SOCKS4 | 255 | [TXT](proxies/socks4.txt) |
+| SOCKS5 | 185 | [TXT](proxies/socks5.txt) |
 
 ### By country
 
-[Indonesia](proxies/countries/ID.txt) 23 · [India](proxies/countries/IN.txt) 18 · [Brazil](proxies/countries/BR.txt) 13 · [Bangladesh](proxies/countries/BD.txt) 12 · [United States](proxies/countries/US.txt) 11 · [Cameroon](proxies/countries/CM.txt) 7 · [Vietnam](proxies/countries/VN.txt) 7 · [Ecuador](proxies/countries/EC.txt) 6 · [Japan](proxies/countries/JP.txt) 6 · [Philippines](proxies/countries/PH.txt) 6 · [China](proxies/countries/CN.txt) 5 · [Colombia](proxies/countries/CO.txt) 5 · [Russia](proxies/countries/RU.txt) 5 · [Mexico](proxies/countries/MX.txt) 4 · [Nepal](proxies/countries/NP.txt) 4 · [South Korea](proxies/countries/KR.txt) 4 · [Bulgaria](proxies/countries/BG.txt) 3 · [Kenya](proxies/countries/KE.txt) 3 · [Netherlands](proxies/countries/NL.txt) 3 · [Peru](proxies/countries/PE.txt) 3 · [Poland](proxies/countries/PL.txt) 3 · [Thailand](proxies/countries/TH.txt) 3 · [Türkiye](proxies/countries/TR.txt) 3 · [Georgia](proxies/countries/GE.txt) 2 · [Iran](proxies/countries/IR.txt) 2 · [Singapore](proxies/countries/SG.txt) 2 · [Spain](proxies/countries/ES.txt) 2 · [Ukraine](proxies/countries/UA.txt) 2 · [Venezuela](proxies/countries/VE.txt) 2 · [Albania](proxies/countries/AL.txt) 1 · [Argentina](proxies/countries/AR.txt) 1 · [Australia](proxies/countries/AU.txt) 1 · [Bolivia](proxies/countries/BO.txt) 1 · [Bosnia & Herzegovina](proxies/countries/BA.txt) 1 · [Burkina Faso](proxies/countries/BF.txt) 1 · [Cambodia](proxies/countries/KH.txt) 1 · [Chile](proxies/countries/CL.txt) 1 · [Congo](proxies/countries/CG.txt) 1 · [Croatia](proxies/countries/HR.txt) 1 · [Cyprus](proxies/countries/CY.txt) 1 · [Finland](proxies/countries/FI.txt) 1 · [Germany](proxies/countries/DE.txt) 1 · [Guatemala](proxies/countries/GT.txt) 1 · [Hong Kong](proxies/countries/HK.txt) 1 · [Iraq](proxies/countries/IQ.txt) 1 · [Kyrgyzstan](proxies/countries/KG.txt) 1 · [Libya](proxies/countries/LY.txt) 1 · [Mongolia](proxies/countries/MN.txt) 1 · [Niger](proxies/countries/NE.txt) 1 · [Pakistan](proxies/countries/PK.txt) 1 · [Romania](proxies/countries/RO.txt) 1 · [Slovakia](proxies/countries/SK.txt) 1 · [Sweden](proxies/countries/SE.txt) 1 · [Switzerland](proxies/countries/CH.txt) 1 · [Taiwan](proxies/countries/TW.txt) 1 · [Uruguay](proxies/countries/UY.txt) 1
+[Indonesia](proxies/countries/ID.txt) 174 · [United States](proxies/countries/US.txt) 60 · [India](proxies/countries/IN.txt) 44 · [Bangladesh](proxies/countries/BD.txt) 40 · [Thailand](proxies/countries/TH.txt) 31 · [Vietnam](proxies/countries/VN.txt) 31 · [Philippines](proxies/countries/PH.txt) 30 · [Brazil](proxies/countries/BR.txt) 26 · [Russia](proxies/countries/RU.txt) 22 · [Colombia](proxies/countries/CO.txt) 21 · [Ukraine](proxies/countries/UA.txt) 17 · [Mexico](proxies/countries/MX.txt) 16 · [China](proxies/countries/CN.txt) 14 · [Kenya](proxies/countries/KE.txt) 14 · [South Africa](proxies/countries/ZA.txt) 13 · [Türkiye](proxies/countries/TR.txt) 13 · [Nepal](proxies/countries/NP.txt) 12 · [Ecuador](proxies/countries/EC.txt) 10 · [Argentina](proxies/countries/AR.txt) 9 · [Cambodia](proxies/countries/KH.txt) 9 · [Netherlands](proxies/countries/NL.txt) 9 · [Poland](proxies/countries/PL.txt) 9 · [Canada](proxies/countries/CA.txt) 8 · [Iran](proxies/countries/IR.txt) 8 · [Japan](proxies/countries/JP.txt) 8 · [Pakistan](proxies/countries/PK.txt) 8 · [Bulgaria](proxies/countries/BG.txt) 7 · [Nigeria](proxies/countries/NG.txt) 7 · [Cameroon](proxies/countries/CM.txt) 6 · [Germany](proxies/countries/DE.txt) 6 · [Hong Kong](proxies/countries/HK.txt) 6 · [Syria](proxies/countries/SY.txt) 6 · [Chile](proxies/countries/CL.txt) 5 · [Albania](proxies/countries/AL.txt) 4 · [Kyrgyzstan](proxies/countries/KG.txt) 4 · [Peru](proxies/countries/PE.txt) 4 · [South Korea](proxies/countries/KR.txt) 4 · [United Kingdom](proxies/countries/GB.txt) 4 · [Dominican Republic](proxies/countries/DO.txt) 3 · [Honduras](proxies/countries/HN.txt) 3 · [Libya](proxies/countries/LY.txt) 3 · [Malaysia](proxies/countries/MY.txt) 3 · [Singapore](proxies/countries/SG.txt) 3 · [Sweden](proxies/countries/SE.txt) 3 · [Venezuela](proxies/countries/VE.txt) 3 · [Botswana](proxies/countries/BW.txt) 2 · [Finland](proxies/countries/FI.txt) 2 · [Hungary](proxies/countries/HU.txt) 2 · [Moldova](proxies/countries/MD.txt) 2 · [North Macedonia](proxies/countries/MK.txt) 2 · [Palestine](proxies/countries/PS.txt) 2 · [Puerto Rico](proxies/countries/PR.txt) 2 · [Spain](proxies/countries/ES.txt) 2 · [Switzerland](proxies/countries/CH.txt) 2 · [Taiwan](proxies/countries/TW.txt) 2 · [Uruguay](proxies/countries/UY.txt) 2 · [Armenia](proxies/countries/AM.txt) 1 · [Australia](proxies/countries/AU.txt) 1 · [Azerbaijan](proxies/countries/AZ.txt) 1 · [Benin](proxies/countries/BJ.txt) 1 · [Bolivia](proxies/countries/BO.txt) 1 · [Burkina Faso](proxies/countries/BF.txt) 1 · [Burundi](proxies/countries/BI.txt) 1 · [Costa Rica](proxies/countries/CR.txt) 1 · [Croatia](proxies/countries/HR.txt) 1 · [Cyprus](proxies/countries/CY.txt) 1 · [France](proxies/countries/FR.txt) 1 · [Gambia](proxies/countries/GM.txt) 1 · [Georgia](proxies/countries/GE.txt) 1 · [Guatemala](proxies/countries/GT.txt) 1 · [Iraq](proxies/countries/IQ.txt) 1 · [Malawi](proxies/countries/MW.txt) 1 · [Mozambique](proxies/countries/MZ.txt) 1 · [Paraguay](proxies/countries/PY.txt) 1 · [Romania](proxies/countries/RO.txt) 1 · [Serbia](proxies/countries/RS.txt) 1 · [Slovakia](proxies/countries/SK.txt) 1 · [Tanzania](proxies/countries/TZ.txt) 1 · [Uganda](proxies/countries/UG.txt) 1
 <!-- stats:end -->
+
+## API
+
+```bash
+# The 10 most reliable proxies
+curl "https://deproxy.io/api/free-proxies?limit=10"
+
+# SOCKS5 proxies in the US or Germany, one per line
+curl "https://deproxy.io/api/free-proxies?protocol=socks5&country=US,DE&format=txt"
+
+# One random proxy that passed the latest check
+curl "https://deproxy.io/api/free-proxies?live=true&sort=random&limit=1&format=txt"
+```
+
+You can also filter by `min_score` and `max_latency`. See [all parameters](https://deproxy.io/proxies/free). The limit is 60 requests a minute for each IP address.
 
 ## Use it
 
 **curl**
 
 ```bash
-# Every working proxy, fastest first
+# Every proxy, best first
 curl -sL https://raw.githubusercontent.com/deproxy-io/free-proxy-list/main/proxies/all.txt
 
-# Send a request through the fastest one
+# Send a request through the top one
 curl -m 15 -x "$(curl -sL https://raw.githubusercontent.com/deproxy-io/free-proxy-list/main/proxies/all.txt | head -1)" https://api.ipify.org
 ```
 
@@ -62,18 +78,20 @@ for address in requests.get(url, timeout=30).text.split():
 
 | File | Each entry |
 |:---|:---|
-| `all.txt`, `countries/*.txt` | `protocol://ip:port` |
+| `all.txt`, `live.txt`, `countries/*.txt` | `protocol://ip:port` |
 | `http.txt`, `socks4.txt`, `socks5.txt` | `ip:port` |
-| `all.json`, `all.csv` | `protocol`, `ip`, `port`, `country`, `exit_ip`, `latency_ms` |
+| `all.json`, `all.csv` | `protocol`, `ip`, `port`, `country`, `exit_ip`, `latency_ms`, `live`, `score`, `last_passed` |
 
-All files are sorted fastest first. `country` is where your traffic comes out, and `latency_ms` is the slower of the two tests.
+All files are sorted by score, best first. `country` is where your traffic comes out, and `latency_ms` is how long our test took.
 
 ## How we test
 
 1. **Collect** proxies from the public lists under [Sources](#sources) and remove duplicates.
 2. **Test** each one by loading an HTTPS page through it. The page's certificate is verified, so a proxy that intercepts the encrypted connection fails.
-3. **Test again.** Only proxies that pass both times are listed.
-4. **Publish** the result here. An update is scheduled every 2 hours.
+3. **Remember.** Free proxies often go offline and come back, so a proxy stays on the list for 24 hours after it last passed. We retest it on every update.
+4. **Rank.** The score, from 0 to 100, estimates how many tests a proxy passes. Newer tests count more, and a single lucky pass doesn't beat a long record.
+
+Updates run automatically through the day. The time of the last one is under [Download](#download).
 
 Free proxies go offline without notice, and some will have stopped by the time you download the list. Set a short timeout and move on to the next one.
 
@@ -96,7 +114,7 @@ Free proxies suit learning, testing and small jobs where a failure doesn't matte
 
 ## Sources
 
-[iplocate/free-proxy-list](https://github.com/iplocate/free-proxy-list) · [monosans/proxy-list](https://github.com/monosans/proxy-list) · [proxyscrape/free-proxy-list](https://github.com/proxyscrape/free-proxy-list)
+[iplocate/free-proxy-list](https://github.com/iplocate/free-proxy-list) · [monosans/proxy-list](https://github.com/monosans/proxy-list) · [proxyscrape/free-proxy-list](https://github.com/proxyscrape/free-proxy-list) · [ALIILAPRO/Proxy](https://github.com/ALIILAPRO/Proxy)
 
 Thank you to their maintainers. If your IP address is listed here and shouldn't be, [open an issue](https://github.com/deproxy-io/free-proxy-list/issues) and we'll remove it.
 

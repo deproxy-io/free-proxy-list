@@ -2,7 +2,8 @@ name: Update the list
 
 on:
   schedule:
-    - cron: "23 */2 * * *"
+    # GitHub skips many scheduled runs, so ask more often than needed.
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -35,6 +36,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add README.md assets proxies
           git diff --cached --quiet && exit 0
-          working=$(jq .working proxies/all.json)
-          git commit -m "Update list: ${working} working proxies"
+          count=$(jq .count proxies/all.json)
+          git commit -m "Update list: ${count} proxies"
           git push

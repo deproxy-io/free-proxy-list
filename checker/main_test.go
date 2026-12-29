@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"crypto/tls"
+	"encoding/json"
 	"encoding/xml"
 	"io"
 	"net"
@@ -107,9 +108,15 @@ func TestWrite(t *testing.T) {
 	stale := filepath.Join(dir, "proxies", "countries", "FR.txt")
 	os.MkdirAll(filepath.Dir(stale), 0o755)
 	os.WriteFile(stale, []byte("old"), 0o644)
-	list := []proxy{{"http", "8.8.8.8", 80, "US", "8.8.8.8", 120}, {"socks5", "1.1.1.1", 1080, "", "1.1.1.1", 300}}
-	if err := write(dir, list, 10, time.Now()); err != nil {
+	list := []entry{
+		{proxy: proxy{"http", "8.8.8.8", 80, "US", "8.8.8.8", 120}, Live: true, Score: 60, History: "2"},
+		{proxy: proxy{"socks5", "1.1.1.1", 1080, "", "1.1.1.1", 300}, Score: 20, History: "10"},
+	}
+	if err := write(dir, report{UpdatedAt: time.Now().UTC(), Tested: 10, Live: 1, Count: 2, Proxies: list}); err != nil {
 		t.Fatal(err)
+	}
+	if live, _ := os.ReadFile(filepath.Join(dir, "proxies", "live.txt")); string(live) != "http://8.8.8.8:80\n" {
+		t.Errorf("live.txt = %q", live)
 	}
 	if _, err := os.Stat(stale); !os.IsNotExist(err) {
 		t.Error("old country file was kept")
@@ -131,7 +138,7 @@ func TestWrite(t *testing.T) {
 	if again, _ := os.ReadFile(filepath.Join(dir, "README.md")); string(again) != string(readme) {
 		t.Error("render changed the README")
 	}
-	if s := string(readme); !strings.HasPrefix(s, "top\n") || !strings.HasSuffix(s, "\nbottom\n") || strings.Contains(s, "old") || !strings.Contains(s, "**2 working proxies** out of 10") {
+	if s := string(readme); !strings.HasPrefix(s, "top\n") || !strings.HasSuffix(s, "\nbottom\n") || strings.Contains(s, "old") || !strings.Contains(s, "**2 proxies passed our test in the last 24 hours**, and 1 of them") {
 		t.Errorf("README = %s", s)
 	}
 }
@@ -149,6 +156,61 @@ func TestThousands(t *testing.T) {
 	for n, want := range map[int]string{0: "0", 999: "999", 1000: "1,000", 1234567: "1,234,567"} {
 		if got := thousands(n); got != want {
 			t.Errorf("thousands(%d) = %q, want %q", n, got, want)
+		}
+	}
+}
+
+func TestRemember(t *testing.T) {
+	at := func(s string) candidate { return candidate{"http", netip.MustParseAddrPort(s)} }
+	steady, flicker, gone := at("8.8.8.8:80"), at("1.1.1.1:80"), at("9.9.9.9:80")
+	res := result{exitIP: netip.MustParseAddr("8.8.8.8"), country: "US", latency: time.Second}
+	set := func(cs ...candidate) map[candidate]result {
+		m := map[candidate]result{}
+		for _, c := range cs {
+			m[c] = res
+		}
+		return m
+	}
+	start := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	var r report
+	step := func(after time.Duration, first, second map[candidate]result) {
+		t.Helper()
+		var err error
+		if r, err = remember(r, first, second, 100, start.Add(after)); err != nil {
+			t.Fatal(err)
+		}
+		data, err := r.toJSON()
+		if err != nil {
+			t.Fatal(err)
+		}
+		r = report{}
+		if err := json.Unmarshal(data, &r); err != nil {
+			t.Fatalf("all.json is not valid: %v", err)
+		}
+	}
+	step(0, set(steady, flicker, gone), set(steady))
+	step(2*time.Hour, set(steady), set(steady))
+	step(4*time.Hour, set(steady, flicker), set(steady))
+	if r.Count != 3 || r.Proxies[0].IP != "8.8.8.8" || r.Proxies[0].History != "222" || !r.Proxies[0].Live {
+		t.Fatalf("got %+v", r)
+	}
+	if r.Proxies[1].History != "101" || r.Proxies[2].Live || r.Proxies[2].History != "100" {
+		t.Fatalf("got %+v", r)
+	}
+	if list, err := addKnown([]candidate{steady}, r); err != nil || len(list) != 3 {
+		t.Fatalf("addKnown = %v, %v", list, err)
+	}
+	step(25*time.Hour, set(steady), set(steady))
+	if r.Count != 2 || len(r.Runs) != 3 || r.Proxies[0].History != "222" || r.Proxies[1].History != "010" {
+		t.Fatalf("after 25 hours: %+v", r)
+	}
+}
+
+func TestScoreOrder(t *testing.T) {
+	order := []string{"222222", "2", "1", "10", "1000"}
+	for i := 1; i < len(order); i++ {
+		if a, b := score(order[i-1]), score(order[i]); a <= b {
+			t.Errorf("score(%s) = %d should beat score(%s) = %d", order[i-1], a, order[i], b)
 		}
 	}
 }

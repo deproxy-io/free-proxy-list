@@ -7,7 +7,6 @@ import (
 	"math"
 	"strconv"
 	"strings"
-	"time"
 )
 
 // GitHub shows images without web fonts, so banner text is drawn from glyph
@@ -40,9 +39,9 @@ const (
 	dotGap       = 20
 )
 
-// banner draws the result of a run: every dot stands for an equal share of the
+// banner draws the latest run: every dot stands for an equal share of the
 // tested proxies and the accent dots are the share that passed.
-func banner(t theme, working, tested int, now time.Time) ([]byte, error) {
+func banner(t theme, r report) ([]byte, error) {
 	var font map[string]map[string]glyph
 	if err := json.Unmarshal(geistJSON, &font); err != nil {
 		return nil, err
@@ -62,7 +61,7 @@ func banner(t theme, working, tested int, now time.Time) ([]byte, error) {
 		b.WriteString("</g>\n")
 	}
 
-	summary := fmt.Sprintf("%s of %s passed both tests", thousands(working), thousands(tested))
+	summary := thousands(r.Count) + " passed in the last 24 hours"
 	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" width="%[1]d" height="%[2]d" viewBox="0 0 %[1]d %[2]d" role="img" aria-label="DeProxy free proxy list: %[3]s">`+"\n", bannerWidth, bannerHeight, summary)
 	fmt.Fprintf(&b, `<rect x="1" y="1" width="%d" height="%d" rx="20" fill="%s" stroke="%s" stroke-width="2"/>`+"\n", bannerWidth-2, bannerHeight-2, t.background, t.border)
 
@@ -70,10 +69,10 @@ func banner(t theme, working, tested int, now time.Time) ([]byte, error) {
 	text(128, 82, 30, "600", t.title, "DeProxy")
 	text(margin-4, 178, 72, "600", t.title, "Free proxy list")
 	text(margin, 230, 30, "400", t.body, summary)
-	text(margin, 272, 20, "400", t.muted, now.Format("2 January 2006, 15:04")+" UTC")
+	text(margin, 272, 20, "400", t.muted, r.UpdatedAt.Format("2 January 2006, 15:04")+" UTC")
 
 	total := dotColumns * dotRows
-	lit := litDots(total, working, tested)
+	lit := litDots(total, r.Live, r.Tested)
 	left := bannerWidth - margin - (dotColumns-1)*dotGap
 	for i := range total {
 		x, y := left+i%dotColumns*dotGap, 52+i/dotColumns*dotGap
@@ -84,7 +83,7 @@ func banner(t theme, working, tested int, now time.Time) ([]byte, error) {
 		}
 	}
 	b.WriteString("\n")
-	text(float64(left-3), 272, 20, "400", t.muted, fmt.Sprintf("1 dot = about %s proxies tested. Blue = working.", thousands(max(1, int(math.Round(float64(tested)/float64(total)))))))
+	text(float64(left-3), 272, 20, "400", t.muted, fmt.Sprintf("1 dot = about %s proxies tested. Blue = passed.", thousands(max(1, int(math.Round(float64(r.Tested)/float64(total)))))))
 	b.WriteString("</svg>\n")
 	return []byte(b.String()), nil
 }
